@@ -66,6 +66,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #mail{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden auto;z-index:2}
 #mail{overflow:hidden}#mail.read{overflow:hidden auto}#mail::before{content:"";position:fixed;inset:0;background:#050003;opacity:.7;animation:dusk .9s}@keyframes dusk{from{opacity:0}}
 #envwrap{position:absolute;inset:0;display:grid;align-content:center;text-align:center;will-change:transform,opacity}
+#pshut{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:8px;width:46px;height:46px;padding:0;background:none;border:0}#pshut svg{width:30px;height:30px;box-sizing:border-box;padding:8px;display:block;margin:auto;border-radius:50%;background:#22050ba8;box-shadow:0 0 0 1px #ffffff40;fill:none;stroke:#ffe9f1;stroke-width:2.6;stroke-linecap:round}#pshut[hidden]{display:none}
 #mshut{position:fixed;z-index:3;top:max(12px,env(safe-area-inset-top));left:12px;width:46px;height:46px;border-radius:50%;background:#22050bb8;border:1px solid #ffffff40;animation:shutin .6s 1.25s backwards}#mshut svg{width:22px;display:block;margin:auto;fill:none;stroke:#ffe9f1;stroke-width:2;stroke-linecap:round}@keyframes shutin{from{opacity:0}}#mail.wait #mshut{animation:none}
 #mail.wait{opacity:.004;pointer-events:none}#mail.wait::before,#mail.wait #wax{animation:none}#mail.wait *{pointer-events:none!important}
 #envwrap .script{font-size:clamp(38px,10vw,54px);margin-bottom:22px}
@@ -144,6 +145,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .cnt b{display:block;font:700 clamp(28px,7vw,40px)/1.2 var(--serif);font-variant-numeric:tabular-nums;vertical-align:0}
 </style>
 <main id="page" hidden>
+<button id="pshut" aria-label="Back to the roses" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <section class="hero" data-bg="hero">
   <canvas class="fw" aria-hidden="true"></canvas><div class="bg"></div>
   <div class="in"><div class="ttl">
@@ -953,9 +955,12 @@ const Tune=(()=>{let was=null,bad=false,off=false,tried=false;inner.loop=true;in
     toggle(){if(bad)return was&&(was.paused?was.play():was.pause());if(inner.paused){off=false;clearInterval(fades.get(inner));if(canVol)inner.volume=1;play()}else{off=true;inner.pause()}},
     hide(h){const e=bad?was:inner;if(e)h?e.pause():off||e.play().catch(()=>{})},recEnd(){if(was===rec)was=back?song:null}}})();
 new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();Tune.warm();Love.prep()}},{rootMargin:'900px'}).observe($('#again'));
-$('#again').onclick=()=>{setEdit(false);Tune.enter();Love.open()};$('#love').onclick=e=>{if(!e.target.closest('#lend'))Love.go()};$('#lagain').onclick=()=>{Love.close();Love.open()};$('#lback').onclick=()=>{Love.close();Tune.leave();const b=$('#roses');b.hidden=false;requestAnimationFrame(()=>b.scrollIntoView({block:'center'}));if(!calm)b.animate([{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:1100,delay:500,fill:'backwards',easing:'ease-out'})};
+/* the small x on the photo page: earned by looking inside the heart once, then always there */
+let heartSeen=false;try{heartSeen=localStorage.getItem('janjon-heart')==='1'}catch{}
+const showX=()=>{$('#pshut').hidden=!heartSeen};showX();
+$('#again').onclick=()=>{heartSeen=true;try{localStorage.setItem('janjon-heart','1')}catch{}showX();setEdit(false);Tune.enter();Love.open()};$('#love').onclick=e=>{if(!e.target.closest('#lend'))Love.go()};$('#lagain').onclick=()=>{Love.close();Love.open()};$('#lback').onclick=()=>{Love.close();Tune.leave();const b=$('#roses');b.hidden=false;requestAnimationFrame(()=>b.scrollIntoView({block:'center'}));if(!calm)b.animate([{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:1100,delay:500,fill:'backwards',easing:'ease-out'})};
 /* back to the very beginning: offered only after the butterflies */
-$('#roses').onclick=async()=>{const b=$('#roses');if(b.disabled)return;b.disabled=true;setEdit(false);const g=$('#page');if(!calm)await g.animate([{opacity:1},{opacity:0}],{duration:600,easing:'ease-in'}).finished.catch(()=>{});stopMusic();stopRec();b.hidden=true;b.disabled=false;startRose()};
+$('#roses').onclick=$('#pshut').onclick=async()=>{const b=$('#roses');if(b.disabled||stage!=='page')return;b.disabled=true;setEdit(false);const g=$('#page');if(!calm)await g.animate([{opacity:1},{opacity:0}],{duration:600,easing:'ease-in'}).finished.catch(()=>{});stopMusic();stopRec();b.hidden=true;b.disabled=false;startRose()};
 addEventListener('resize',()=>G&&G.size());
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();G=null});
 cv.addEventListener('webglcontextrestored',()=>{try{G=initGL()}catch{}});
