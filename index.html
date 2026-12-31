@@ -138,6 +138,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hero b{font:700 .24em var(--serif);-webkit-text-stroke:0;vertical-align:.9em;margin-inline:.35em 0}
 .ttl{position:relative;width:max-content;margin:auto}.hero .h1{position:absolute;width:46px;right:-6px;top:-2%}.hero .h2{position:absolute;width:29%;left:2%;bottom:1%}
 .cnt{margin:52px 0 0;font-size:18px;line-height:1.3;text-shadow:0 1px 12px #3a0312}
+.cnt q{display:block;quotes:none;font:400 clamp(38px,10.6vw,60px)/1.12 var(--script);-webkit-text-stroke:.012em currentColor;margin-bottom:22px}.cnt q::before,.cnt q::after{content:none}.cnt.now{margin-top:34px}.cnt span{display:block}
 .cnt b{display:block;font:700 clamp(28px,7vw,40px)/1.2 var(--serif);font-variant-numeric:tabular-nums;vertical-align:0}
 </style>
 <main id="page" hidden>
@@ -552,8 +553,10 @@ function fire(c,sec){if(c._on||calm)return;c._on=1;const x=c.getContext('2d');le
     x.setTransform(s,0,0,s,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,w,h);x.globalCompositeOperation='lighter';
     if(n>next){next=n+320+Math.random()*620;const cx=w*(.08+.84*Math.random()),cy=h*(.06+(Math.random()<.65?.26:.66)*Math.random()),col=['#ffd98a','#ff8fb6','#fff2e0','#ff6a5e'][Math.random()*4|0],N=60,R=Math.min(w,h)*(.2+.18*Math.random());for(let i=0;i<N;i++){const a=i/N*6.283,q=R*(.55+.45*Math.random());P.push({x:cx,y:cy,vx:Math.cos(a)*q,vy:Math.sin(a)*q,a:0,life:1.5+Math.random()*.7,col})}}
     P=P.filter(p=>(p.a+=d)<p.life);for(const p of P){const k=1-Math.exp(-p.a*2.2),k0=1-Math.exp(-Math.max(0,p.a-.16)*2.2),g=26;x.globalAlpha=Math.pow(1-p.a/p.life,1.4);x.strokeStyle=p.col;x.lineWidth=1.8;x.beginPath();x.moveTo(p.x+p.vx*k0,p.y+p.vy*k0+g*Math.max(0,p.a-.16)**2);x.lineTo(p.x+p.vx*k,p.y+p.vy*k+g*p.a**2);x.stroke()}x.globalAlpha=1};requestAnimationFrame(go)}
-function count(){const s=Math.floor((new Date(2027,0,1)-new Date())/1000),e=$('#cnt');if(s<=0){e.textContent='2027 is ours.';return}
-  const p=n=>String(n).padStart(2,'0'),d=Math.floor(s/86400),b=document.createElement('b');b.textContent=(d?d+(d>1?' days ':' day '):'')+[s/3600%24,s/60%60,s%60].map(n=>p(Math.floor(n))).join(':');e.replaceChildren(b,'until our 2027')}
+function count(){const z=Math.floor((new Date(2027,0,1)-new Date())/1000),up=z<=0,s=Math.abs(z),e=$('#cnt');
+  const p=n=>String(n).padStart(2,'0'),d=Math.floor(s/86400),b=document.createElement('b');b.textContent=(d?d+(d>1?' days ':' day '):'')+[s/3600%24,s/60%60,s%60].map(n=>p(Math.floor(n))).join(':');if(!up)return e.replaceChildren(b,'until our 2027');
+  if(!e.classList.contains('now')){const q=document.createElement('q'),c=document.createElement('span');q.append('2027 started.',document.createElement('br'),'I still choose you.');e.replaceChildren(q,c);e.classList.add('now');if(!calm)[q,c].forEach((n,i)=>n.animate([{opacity:0,transform:i?'translateY(12px)':'scale(.84)'},{opacity:1,transform:'none'}],{duration:1200,delay:i*900,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'}))}
+  e.lastChild.replaceChildren(b,'into our 2027')}
 count();setInterval(count,1000);
 
 /* ---------- music box: Auld Lang Syne ---------- */
