@@ -556,7 +556,7 @@ function fire(c,sec){if(c._on||calm)return;c._on=1;const x=c.getContext('2d');le
 function count(){const z=Math.floor((new Date(2027,0,1)-new Date())/1000),up=z<=0,s=Math.abs(z),e=$('#cnt');
   const p=n=>String(n).padStart(2,'0'),d=Math.floor(s/86400),b=document.createElement('b');b.textContent=(d?d+(d>1?' days ':' day '):'')+[s/3600%24,s/60%60,s%60].map(n=>p(Math.floor(n))).join(':');if(!up)return e.replaceChildren(b,'until our 2027');
   if(!e.classList.contains('now')){const q=document.createElement('q'),c=document.createElement('span');q.append('2027 started.',document.createElement('br'),'I still choose you.');e.replaceChildren(q,c);e.classList.add('now');if(!calm)[q,c].forEach((n,i)=>n.animate([{opacity:0,transform:i?'translateY(12px)':'scale(.84)'},{opacity:1,transform:'none'}],{duration:1200,delay:i*900,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'}))}
-  e.lastChild.replaceChildren(b,'into our 2027')}
+  e.lastChild.replaceChildren(b,'of us in 2027')}
 count();setInterval(count,1000);
 
 /* ---------- music box: Auld Lang Syne ---------- */
