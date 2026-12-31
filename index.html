@@ -32,6 +32,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #l1{top:max(5vh,26px)}#hny{top:max(8vh,62px);font:400 clamp(40px,11.4vw,68px)/1 var(--script);-webkit-text-stroke:.018em currentColor;letter-spacing:0;color:#fff0f6;text-shadow:0 0 18px #ff2f7dcc,0 0 46px #ff2f7d80;translate:0 14px;transition:opacity 1.6s,translate 1.6s cubic-bezier(.2,.8,.2,1)}#hny.on{opacity:1;translate:0 0}#l2{bottom:max(5vh,26px)}
 #gl{touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#rose{user-select:none;-webkit-user-select:none}#rose .line{pointer-events:none}#rose.near .line{opacity:0;transition-duration:.35s}
 #zout{position:absolute;left:50%;bottom:max(3.4vh,24px);translate:-50% 20px;min-height:48px;padding:0 24px;border-radius:99px;border:1.5px solid #f4e9e4;background:#140810d9;color:#ffe9f1;font:15px var(--mono);opacity:0;visibility:hidden;transition:opacity .35s,translate .35s,visibility .35s}#zout.on{opacity:1;visibility:visible;translate:-50% 0}
+#ask{bottom:calc(max(5vh,26px) + 34px);left:50%;right:auto;translate:-50% 0;width:min(290px,84vw);margin:0;font-size:14px;line-height:1.5;text-align:center;text-wrap:balance;color:#ffe3ee;text-shadow:0 0 10px #12030a,0 0 4px #12030a}
+@media (max-height:640px) and (max-aspect-ratio:1/1){#ask{bottom:16px}#ask.on+#l2.on{opacity:0}}
+@media (min-aspect-ratio:1/1){#ask{left:6vw;translate:0;bottom:44vh;width:210px;text-align:left}}
 #l2 i{font-style:normal;color:#ff2f6d}
 #string{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .8s}
 #tag{position:absolute;left:0;top:0;width:104px;height:48px;border:1.5px solid #f4e9e4;border-radius:7px;background:#140810e6;color:#ffe9f1;font-size:15px;transform-origin:10px 50%;opacity:0;transition:opacity .8s;padding-inline-start:12px;visibility:hidden}
@@ -54,6 +57,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <p class="line" id="hny">Happy New Year Janjon</p>
   <svg id="string" aria-hidden="true"><path fill="none" stroke="#f4e9e4" stroke-width="1.3"/></svg>
   <button id="tag">for you</button>
+  <p class="line" id="ask">Zoom in on the roses, every petal says something</p>
   <p class="line" id="l2"></p>
   <button id="zout">See it whole</button>
   <button id="gate" hidden><span>Tap the rose to open</span></button>
@@ -479,6 +483,8 @@ const pxU=z=>(baseZ()-ZS)/z/(FOC*innerHeight/2);
 function orbStep(d){const o=OR;if(!o.pts.size){o.ty+=o.vy*d;o.tp=clamp(o.tp+o.vp*d,-.5,1.1);const k=Math.exp(-d*3.2);o.vy*=k;o.vp*=k}const m=1-1/o.tz;o.tx=clamp(o.tx,-2.1*m,2.1*m);o.th=clamp(o.th,-3.3*m,3*m);const e=Math.min(1,d*11);for(const k of['y','p','x','h'])o[k]+=(o['t'+k]-o[k])*e;o.z*=Math.pow(o.tz/o.z,e)}
 function orbZoom(f,cx,cy){const o=OR,z=clamp(o.tz*f,1,15),k=pxU(o.tz)-pxU(z);o.tx+=(cx-innerWidth/2)*k;o.th-=(cy-innerHeight/2)*k;o.tz=z;o.used=true}
 function orbTurn(dx,dy,dt){const o=OR,u=pxU(o.tz),f=clamp((o.tz-1)/1.2),w=dx*u/1.5,q=dy*u/1.5*(1-f);o.ty+=w;o.tp=clamp(o.tp+q,-.5,1.1);o.th+=dy*u*f;if(dt>0){const s=Math.min(1,dt*18);o.vy+=(w/dt-o.vy)*s;o.vp+=(q/dt-o.vp)*s}o.used=true}
+let zoomed=false;try{zoomed=localStorage.getItem('janjon-zoomed')==='1'}catch{}
+function askZoom(near){if(!zoomed&&stage==='rose'&&OR.tz>1.9){zoomed=true;try{localStorage.setItem('janjon-zoomed','1')}catch{}}$('#ask').classList.toggle('on',!!G&&!zoomed&&!near&&T>10.5&&!held&&stage==='rose')}
 function view(){const a=innerWidth/innerHeight,p=calm?1:ease((T-2.9)/2.4);const near=Math.max(FOC*1.32/a,FOC*1.75),far=Math.max(FOC*2.75/a,FOC*4.5)+1;
   const y0=1.02,y1=-.42+.52*clamp((a-.5)/.15);const z=near+.8+(far-near-.8)*p;return{x:OR.x,y:y0+(y1-y0)*p+OR.h,z:p<1?z:ZS+(z-ZS)/OR.z,a,p}}
 function draw(){
@@ -509,7 +515,7 @@ cv.addEventListener('wheel',e=>{if(!can())return;e.preventDefault();orbZoom(Math
 $('#rose').addEventListener('gesturestart',e=>e.preventDefault());$('#zout').onclick=()=>orbReset()}
 let still=false,busy=false,halt=0,avg=.016;for(const e of['resize','visibilitychange'])addEventListener(e,()=>still=false,true);
 function frame(now){if(stage!=='rose'&&stage!=='mail'){last=0;return}requestAnimationFrame(frame);if(stage==='mail'&&still){last=0;return}still=stage==='mail'&&halt<=0;let d=last?Math.min(.08,(now-last)/1000):0;last=now;if(stage==='rose'){if(d)avg+=(d-avg)*.08;if(T>11&&!set&&!OR.pts.size)prep()}else if(halt>0){halt-=d/.7;d*=Math.max(0,halt)}if(d>.036&&G&&qual>.5&&!still){if(++slow>30){slow=0;qual*=.75;G.size()}}else if(slow)slow--;C+=calm?0:d;T+=calm||held?0:d;dim+=(dimTo-dim)*Math.min(1,d*4);
-  if(stage==='rose')orbStep(d);const near=OR.z>1.22;$('#rose').classList.toggle('near',near);$('#zout').classList.toggle('on',OR.tz>1.22&&stage==='rose');
+  if(stage==='rose')orbStep(d);const near=OR.z>1.22;$('#rose').classList.toggle('near',near);askZoom(near);$('#zout').classList.toggle('on',OR.tz>1.22&&stage==='rose');
   if(G)draw();else hang({z:FOC*4.5+1,y:.1});
   $('#l1').classList.toggle('on',T>4.4&&T<8.4&&stage==='rose');$('#hny').classList.toggle('on',T>9&&stage==='rose');const ready=T>5.6&&!held;const on=ready&&!near&&stage==='rose';$('#tag').classList.toggle('on',on);$('#string').style.opacity=on?1:0;
   const n=Math.floor(clamp((T-9.6)/1.7)*END.length);if(n!==shot){shot=n;$('#l2').textContent=END.slice(0,n);if(n===END.length){const h=document.createElement('i');h.textContent=' ♥';$('#l2').append(h)}}$('#l2').classList.toggle('on',T>9.5&&stage==='rose')}
