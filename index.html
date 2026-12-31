@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .line{position:absolute;inset-inline:0;text-align:center;font-size:clamp(14px,3.6vw,18px);letter-spacing:.07em;color:#ffdcea;opacity:0;transition:opacity 1.2s;margin:0;pointer-events:none}
 .line.on{opacity:.85}
 #l1{top:max(5vh,26px)}#hny{top:max(8vh,62px);font:400 clamp(40px,11.4vw,68px)/1 var(--script);-webkit-text-stroke:.018em currentColor;letter-spacing:0;color:#fff0f6;text-shadow:0 0 18px #ff2f7dcc,0 0 46px #ff2f7d80;translate:0 14px;transition:opacity 1.6s,translate 1.6s cubic-bezier(.2,.8,.2,1)}#hny.on{opacity:1;translate:0 0}#l2{bottom:max(5vh,26px)}
-#gl{touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#rose{user-select:none;-webkit-user-select:none}#rose .line{pointer-events:none}#rose.near .line{opacity:0;transition-duration:.35s}#tip{bottom:max(1.6vh,12px);font-size:12.5px;opacity:0;color:#e9b8ca}#tip.on{opacity:1}
+#gl{touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#rose{user-select:none;-webkit-user-select:none}#rose .line{pointer-events:none}#rose.near .line{opacity:0;transition-duration:.35s}
 #zout{position:absolute;left:50%;bottom:max(3.4vh,24px);translate:-50% 20px;min-height:48px;padding:0 24px;border-radius:99px;border:1.5px solid #f4e9e4;background:#140810d9;color:#ffe9f1;font:15px var(--mono);opacity:0;visibility:hidden;transition:opacity .35s,translate .35s,visibility .35s}#zout.on{opacity:1;visibility:visible;translate:-50% 0}
 #l2 i{font-style:normal;color:#ff2f6d}
 #string{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .8s}
@@ -55,7 +55,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <svg id="string" aria-hidden="true"><path fill="none" stroke="#f4e9e4" stroke-width="1.3"/></svg>
   <button id="tag">for you</button>
   <p class="line" id="l2"></p>
-  <p class="line" id="tip"></p>
   <button id="zout">See it whole</button>
   <button id="gate" hidden><span>Tap the rose to open</span></button>
 </section>
@@ -65,6 +64,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #mail{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden auto;z-index:2}
 #mail{overflow:hidden}#mail.read{overflow:hidden auto}#mail::before{content:"";position:fixed;inset:0;background:#050003;opacity:.7;animation:dusk .9s}@keyframes dusk{from{opacity:0}}
 #envwrap{position:absolute;inset:0;display:grid;align-content:center;text-align:center;will-change:transform,opacity}
+#mshut{position:fixed;z-index:3;top:max(12px,env(safe-area-inset-top));left:12px;width:46px;height:46px;border-radius:50%;background:#22050bb8;border:1px solid #ffffff40;animation:shutin .6s 1.25s backwards}#mshut svg{width:22px;display:block;margin:auto;fill:none;stroke:#ffe9f1;stroke-width:2;stroke-linecap:round}@keyframes shutin{from{opacity:0}}#mail.wait #mshut{animation:none}
 #mail.wait{opacity:.004;pointer-events:none}#mail.wait::before,#mail.wait #wax{animation:none}#mail.wait *{pointer-events:none!important}
 #envwrap .script{font-size:clamp(38px,10vw,54px);margin-bottom:22px}
 #envwrap small{display:block;margin-top:20px;font-size:17px;font-weight:700}
@@ -91,6 +91,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #veil{position:fixed;inset:0;background:#fff3f4;z-index:5;pointer-events:none}
 </style>
 <section id="mail" hidden>
+  <button id="mshut" aria-label="Back to the flowers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="envwrap">
     <h2 class="script">You've got mail!</h2>
     <div id="env">
@@ -426,14 +427,17 @@ vec2 q=(v-vec2(.5,aura.x))*vec2(asp,1.);float g=exp(-dot(q,q)*aura.y)*aura.z;vec
 gl_FragColor=vec4(texture2D(tex,v).rgb+b*amt+vec3(.27,.0,.11)*g+vec3(.018,0.,.01),1.);}`;
 
 const WORDS='ILoveYouJanjon♥Jana♥Totty♥KIKO♥Forever♥Janjon♥Totty♥';
-const chars=[...new Set(WORDS+'*:.♥wrapsoftribbon')].slice(0,64),gi=c=>Math.max(0,chars.indexOf(c));
+const SAID=[0,['You Are My Home','B7bk Ya Janjon'],['Still You, Always You','Nour 3eny'],['I Choose You Every Day','My Favourite Person','Wa7ashtini'],['2027 With You','Enti Kol 7aga','Best Friend Ever'],['Rabena Y5alliki Leya','My Little Turtle'],0];
+/* one phrase a petal: each row holds the whole line, and row by row the next word sits in the middle */
+const said=list=>{const P=list.map(p=>{const S=p+' ♥ ',mid=[];let c=0;for(const w of p.split(' ')){mid.push(c+(w.length>>1));c+=w.length+1}return{S,mid}});return(x,y,i,nu,nv)=>{const{S,mid}=P[i%P.length],m=mid[(nv-y)%mid.length],L=S.length;return S[((x-(nu>>1)+m)%L+L)%L]}};
+const chars=[...new Set(WORDS+SAID.flat().join('')+'*:.♥wrapsoftribbon')].slice(0,64),gi=c=>Math.max(0,chars.indexOf(c));
 const rnd=(s=>()=>((s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0)>>>0)/4294967296)(2027);
-function roseMesh(ds){
+function roseMesh(ds,say=(x,y,i)=>WORDS[(x+y*11+i*17)%WORDS.length]){
   const L=[[3,.44,1.35,-1.2],[4,.62,1.4,-1.02],[5,.78,1.42,-.85],[5,.92,1.44,-.45],[6,1,1.46,.2],[6,1.1,1.46,.8],[7,1.2,1.5,1.32],[6,1.24,1.55,1.86]],out=[];
   L.forEach(([n,len,a0,a1],l)=>{const k=l/7,da=a1-a0||.03;let R=0;for(let v=0;v<=1;v+=.05)R=Math.max(R,len*(Math.cos(a0)-Math.cos(a0+da*v))/da);
     const H=Math.PI/n*1.32,nu=Math.ceil(2*H*(R+.03)/ds),nv=Math.ceil(len/ds);
     for(let i=0;i<n;i++){const ph=i/n*6.2832+l*2.4;
-      for(let y=1;y<=nv;y++)for(let x=0;x<nu;x++)out.push((x+.5)/nu*2-1,y/nv,a0,a1,ph,H,len,k,gi(WORDS[(x+y*11+i*17)%WORDS.length])+nu*64,gi(WORDS[(nu-1-x+y*11+i*17)%WORDS.length])+nv*64)}});
+      for(let y=1;y<=nv;y++)for(let x=0;x<nu;x++)out.push((x+.5)/nu*2-1,y/nv,a0,a1,ph,H,len,k,gi(say(x,y,say.length>3?i+l:i,nu,nv))+nu*64,gi(say(nu-1-x,y,say.length>3?i+l:i,nu,nv))+nv*64)}});
   return new Float32Array(out)}
 function stillMesh(roses){
   const solid=[],air=[],P=(arr,x,y,z,s,r,g,b,al,ch)=>arr.push(x,y,z,s,r,g,b,al,gi(ch),rnd()),W='wrapsoftribbon';
@@ -457,7 +461,7 @@ function initGL(){
     at.forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const q=gl.getActiveUniform(p,i).name;u[q]=gl.getUniformLocation(p,q)}return{p,u}};
   const buf=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return{b,n:d.length/10}};
   const A=['a','b','c'],big=roseMesh(.05),small=roseMesh(.07),[so,ai]=stillMesh(ROSES);
-  const g={gl,rose:prog(VS_ROSE,FR,A),still:prog(VS_STILL,FS,A),fly:prog(VS_FLY,FS,A),blur:prog(VQ,FB,['a']),comp:prog(VQ,FC,['a']),big:buf(big),small:buf(small),solid:buf(so),air:buf(ai),flyb:buf(flyMesh()),quad:gl.createBuffer(),T:[]};
+  const g={gl,rose:prog(VS_ROSE,FR,A),still:prog(VS_STILL,FS,A),fly:prog(VS_FLY,FS,A),blur:prog(VQ,FB,['a']),comp:prog(VQ,FC,['a']),big:buf(big),small:buf(small),own:SAID.map(q=>q&&buf(roseMesh(.06,said(q)))),solid:buf(so),air:buf(ai),flyb:buf(flyMesh()),quad:gl.createBuffer(),T:[]};
   gl.bindBuffer(gl.ARRAY_BUFFER,g.quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.scale(2,2);x.fillStyle='#000';x.fillRect(0,0,512,512);x.fillStyle='#fff';x.font='700 58px "IBM Plex Mono",Menlo,monospace';x.textAlign='center';x.textBaseline='middle';chars.forEach((h,i)=>x.fillText(h,i%8*64+32,(i>>3)*64+33));
   g.atlas=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,g.atlas);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
@@ -480,8 +484,8 @@ function draw(){
   const{gl}=G,v=view(),w=cv.width,h=cv.height,hb=T>9.4?Math.pow(Math.max(0,Math.sin((T-9.4)*1.9)),6):0;
   gl.bindFramebuffer(gl.FRAMEBUFFER,G.T[0].f);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
   const use=(P,B)=>{gl.useProgram(P.p);gl.bindBuffer(gl.ARRAY_BUFFER,B.b);[[4,0],[4,16],[2,32]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});gl.uniform3f(P.u.cam,v.x,v.y,v.z);gl.uniform4f(P.u.proj,FOC/v.a,FOC,FOC*h/2,0);gl.uniform4f(P.u.orb,Math.cos(OR.y),Math.sin(OR.y),Math.cos(OR.p),Math.sin(OR.p));gl.uniform1f(P.u.t,C);gl.uniform1f(P.u.dim,dim);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G.atlas);gl.uniform1i(P.u.tex,0)};
-  ROSES.forEach((r,i)=>{const b=i?clamp((T-5.2-i*.5)/2):clamp((T-.5)/3.1),e=1-Math.pow(1-b,2.2);if(i&&b<=0)return;const B=i?G.small:G.big;use(G.rose,B);const s=r[3]*(i?Math.min(1,.25+b*2.2):1),u=G.rose.u;
-    gl.uniform4f(u.pos,r[0],r[1]+Math.sin(C*.7+i)*.012,r[2],s);gl.uniform3f(u.rot,r[4],i*1.3+(1-e)*1.3+Math.sin(C*.25+i)*.09,r[5]);gl.uniform1f(u.bloom,i?e:.2+.8*e);gl.uniform1f(u.ds,i?.098:.069);gl.uniform1f(u.face,i*1.3+OR.y);gl.uniform1f(u.near,ease((OR.z-1.5)/1.6));gl.drawArrays(gl.POINTS,0,B.n)});
+  ROSES.forEach((r,i)=>{const b=i?clamp((T-5.2-i*.5)/2):clamp((T-.5)/3.1),e=1-Math.pow(1-b,2.2);if(i&&b<=0)return;const B=G.own[i]||(i?G.small:G.big);use(G.rose,B);const s=r[3]*(i?Math.min(1,.25+b*2.2):1),u=G.rose.u;
+    gl.uniform4f(u.pos,r[0],r[1]+Math.sin(C*.7+i)*.012,r[2],s);gl.uniform3f(u.rot,r[4],i*1.3+(1-e)*1.3+Math.sin(C*.25+i)*.09,r[5]);gl.uniform1f(u.bloom,i?e:.2+.8*e);gl.uniform1f(u.ds,G.own[i]?.084:i?.098:.069);gl.uniform1f(u.face,i*1.3+OR.y);gl.uniform1f(u.near,ease((OR.z-1.5)/1.6));gl.drawArrays(gl.POINTS,0,B.n)});
   use(G.fly,G.flyb);gl.drawArrays(gl.POINTS,0,G.flyb.n);
   const gr=clamp((T-2.8)/2.9);if(gr>0){use(G.still,G.solid);gl.uniform1f(G.still.u.grow,gr);gl.drawArrays(gl.POINTS,0,G.solid.n);
     use(G.still,G.air);gl.uniform1f(G.still.u.grow,gr);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,G.air.n);gl.depthMask(true);gl.disable(gl.BLEND)}
@@ -501,14 +505,16 @@ cv.onpointermove=e=>{const q=P.get(e.pointerId);if(!q)return;if(P.size===2){cons
 cv.onpointerup=cv.onpointercancel=e=>{const q=P.get(e.pointerId);if(!q)return;P.delete(e.pointerId);if(e.timeStamp-q.t>90||P.size)o.vy=o.vp=0;for(const w of P.values())w.t=e.timeStamp;
   if(e.type==='pointerup'&&o.dn&&e.timeStamp-o.dn[2]<300){const l=o.last;if(l&&e.timeStamp-l[2]<340&&Math.hypot(l[0]-e.clientX,l[1]-e.clientY)<40){o.last=null;if(o.tz>1.5)orbReset();else orbZoom(6,e.clientX,e.clientY)}else o.last=[e.clientX,e.clientY,e.timeStamp]}o.dn=null};
 cv.addEventListener('wheel',e=>{if(!can())return;e.preventDefault();orbZoom(Math.exp(-clamp(e.deltaY*(e.deltaMode?18:1),-160,160)*.0022),e.clientX,e.clientY)},{passive:false});
-$('#tip').textContent=matchMedia('(pointer:coarse)').matches?'Turn it, then pinch to read the petals':'Drag to turn it, scroll to read the petals';$('#rose').addEventListener('gesturestart',e=>e.preventDefault());$('#zout').onclick=()=>orbReset()}
+$('#rose').addEventListener('gesturestart',e=>e.preventDefault());$('#zout').onclick=()=>orbReset()}
 let still=false,busy=false,halt=0,avg=.016;for(const e of['resize','visibilitychange'])addEventListener(e,()=>still=false,true);
 function frame(now){if(stage!=='rose'&&stage!=='mail'){last=0;return}requestAnimationFrame(frame);if(stage==='mail'&&still){last=0;return}still=stage==='mail'&&halt<=0;let d=last?Math.min(.08,(now-last)/1000):0;last=now;if(stage==='rose'){if(d)avg+=(d-avg)*.08;if(T>11&&!set&&!OR.pts.size)prep()}else if(halt>0){halt-=d/.7;d*=Math.max(0,halt)}if(d>.036&&G&&qual>.5&&!still){if(++slow>30){slow=0;qual*=.75;G.size()}}else if(slow)slow--;C+=calm?0:d;T+=calm||held?0:d;dim+=(dimTo-dim)*Math.min(1,d*4);
-  if(stage==='rose')orbStep(d);const near=OR.z>1.22;$('#rose').classList.toggle('near',near);$('#zout').classList.toggle('on',OR.tz>1.22&&stage==='rose');$('#tip').classList.toggle('on',G&&T>11.8&&!OR.used&&stage==='rose');
+  if(stage==='rose')orbStep(d);const near=OR.z>1.22;$('#rose').classList.toggle('near',near);$('#zout').classList.toggle('on',OR.tz>1.22&&stage==='rose');
   if(G)draw();else hang({z:FOC*4.5+1,y:.1});
   $('#l1').classList.toggle('on',T>4.4&&T<8.4&&stage==='rose');$('#hny').classList.toggle('on',T>9&&stage==='rose');const ready=T>5.6&&!held;const on=ready&&!near&&stage==='rose';$('#tag').classList.toggle('on',on);$('#string').style.opacity=on?1:0;
   const n=Math.floor(clamp((T-9.6)/1.7)*END.length);if(n!==shot){shot=n;$('#l2').textContent=END.slice(0,n);if(n===END.length){const h=document.createElement('i');h.textContent=' ♥';$('#l2').append(h)}}$('#l2').classList.toggle('on',T>9.5&&stage==='rose')}
-function startRose(){stage='rose';set=false;halt=0;$('#mail').classList.remove('wait');$('#mail').inert=false;orbReset(true);OR.used=false;T=calm?14:0;dim=dimTo=1;shot=0;last=0;$('#l2').textContent='';$('#rose').hidden=false;$('#mail').hidden=$('#page').hidden=true;$('#bar').hidden=true;$('#envwrap').hidden=false;$('#mail').getAnimations({subtree:true}).forEach(a=>a instanceof CSSAnimation||a.cancel());$('#mail').classList.remove('read');$('#letter').classList.remove('pre');busy=false;$('#env').parentNode.classList.remove('open');$('#letter').hidden=true;$('#tag').disabled=$('#wax').disabled=$('#go').disabled=false;scrollTo(0,0);requestAnimationFrame(frame)}
+function tidyMail(){const m=$('#mail'),L=$('#letter');set=false;halt=0;busy=false;flight=null;m.hidden=true;m.inert=false;m.getAnimations({subtree:true}).forEach(a=>a instanceof CSSAnimation||a.cancel());m.classList.remove('wait','read');m.scrollTop=0;$('#envwrap').hidden=false;$('#envwrap').classList.remove('open');L.classList.remove('pre');L.hidden=true;$('#tag').disabled=$('#wax').disabled=$('#go').disabled=false}
+async function shutMail(){if(stage!=='mail'||$('#mail').inert)return;setEdit(false);const m=$('#mail');m.inert=true;$('#bar').hidden=true;if(!calm)await m.animate([{opacity:1},{opacity:0}],{duration:480,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});if(stage!=='mail')return;stage='rose';orbReset();tidyMail();bar()}
+function startRose(){stage='rose';set=false;halt=0;tidyMail();orbReset(true);OR.used=false;T=calm?14:0;dim=dimTo=1;shot=0;last=0;$('#l2').textContent='';$('#rose').hidden=false;$('#mail').hidden=$('#page').hidden=true;$('#bar').hidden=true;scrollTo(0,0);requestAnimationFrame(frame)}
 
 /* ---------- tag -> envelope -> letter -> page ---------- */
 const E='cubic-bezier(.2,.85,.25,1)';
@@ -522,7 +528,7 @@ $('#tag').onclick=async()=>{if(stage!=='rose')return;$('#tag').disabled=true;con
     K.push({transform:`translate(${(dx*(1-g)-dx*.1*b).toFixed(2)}px,${(dy*(1-g)-34*b).toFixed(2)}px) rotate(${(17*(1-g)**2-7*b*(1-g)).toFixed(3)}deg) scale(${Math.exp(s0*(1-g)).toFixed(4)})`,opacity:ease(t/.1)})}
   flight=W.animate(K,{duration:calm?1:1450,easing:'linear',fill:'backwards'});if(!calm)$$('#envwrap .script,#envwrap small').forEach((n,i)=>n.animate([{opacity:0},{opacity:1}],{duration:600,delay:850+i*180,fill:'backwards',easing:'ease-out'}));
   M.classList.remove('wait');M.inert=false;flight.finished.then(()=>setTimeout(heat,300)).catch(()=>{})};
-$('#wax').onclick=async()=>{const w=$('#wax'),L=$('#letter'),env=$('#envwrap');if(w.disabled)return;w.disabled=true;await flight?.finished.catch(()=>{});laid();
+$('#wax').onclick=async()=>{const w=$('#wax'),L=$('#letter'),env=$('#envwrap');if(w.disabled)return;w.disabled=true;await flight?.finished.catch(()=>{});if(stage!=='mail'||$('#mail').inert)return;laid();
   const k=calm?.001:1,go=(e,f,at,ms,easing='ease')=>$(e).animate(f,{delay:at*k,duration:ms*k,easing,fill:'both'}),P=$('.peek').getBoundingClientRect(),R=L.getBoundingClientRect(),up=P.height*.6,s=P.width/R.width;
   env.classList.add('open');const press='cubic-bezier(.3,0,.2,1)';
   $$('#envwrap .script,#envwrap small').forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:300*k,fill:'both'}));
@@ -534,7 +540,8 @@ $('#wax').onclick=async()=>{const w=$('#wax'),L=$('#letter'),env=$('#envwrap');i
   L.style.transformOrigin='50% 0';const T1=1420;
   L.animate([{transform:`translateY(${P.top-up-R.top}px) scale(${s})`,opacity:0},{opacity:1,offset:.3},{transform:'none',opacity:1}],{delay:T1*k,duration:1100*k,easing:'cubic-bezier(.3,.1,.2,1)',fill:'both'}).finished.then(a=>{L.classList.remove('pre');a.cancel();$('#mail').classList.add('read');bar()}).catch(()=>{});
   [...L.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:calm?1:800,delay:calm?0:T1+480+i*420,fill:'backwards',easing:'ease-out'}));setTimeout(()=>busy=false,calm?0:T1+480+6*420)};
-$('#go').onclick=async()=>{if($('#go').disabled)return;$('#go').disabled=true;const v=$('#veil'),r=$('#go').getBoundingClientRect(),c=`${r.x+r.width/2}px ${r.y+r.height/2}px`;v.hidden=false;
+$('#mshut').onclick=shutMail;addEventListener('keydown',e=>{if(e.key==='Escape'&&!editing)shutMail()});
+$('#go').onclick=async()=>{if($('#go').disabled||$('#mail').inert)return;$('#go').disabled=true;const v=$('#veil'),r=$('#go').getBoundingClientRect(),c=`${r.x+r.width/2}px ${r.y+r.height/2}px`;v.hidden=false;
   await v.animate([{clipPath:`circle(0 at ${c})`},{clipPath:`circle(150% at ${c})`}],{duration:calm?1:750,easing:'ease-in',fill:'forwards'}).finished;openPage();
   await v.animate([{opacity:1},{opacity:0}],{duration:calm?1:1100,fill:'forwards'}).finished;v.hidden=true;v.getAnimations().forEach(a=>a.cancel())};
 function openPage(){heat();stage='page';$('#rose').hidden=$('#mail').hidden=true;$('#page').hidden=false;scrollTo(0,0);bar();$$('#page section').forEach(s=>io.observe(s))}
